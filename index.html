@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>GPV Reveal</title>
+
+<style>
+
+body{
+    margin:0;
+    height:100vh;
+    background: linear-gradient(135deg, #000000, #1a1a1a, #2a2a2a);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    font-family:'Segoe UI', sans-serif;
+    color:white;
+    background: radial-gradient(circle at center, #111 0%, #000 80%);
+}
+
+#brasasFundo{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+}
+
+/* 🔥 CHAMAS BRANCAS (PALETA DA LOGO) */
+.chama{
+    position:absolute;
+    bottom:-120px;
+    width:50px;
+    height:100px;
+    background: radial-gradient(circle at 50% 80%, #ffffff, #cfcfcf, transparent 70%);
+    border-radius:50%;
+    opacity:0.35; /* MAIS OPACO */
+    filter:blur(4px);
+    animation: subirChama linear infinite;
+}
+
+@keyframes subirChama{
+    from{
+        transform:translateY(0) scale(1);
+        opacity:0.8;
+    }
+    to{
+        transform:translateY(-110vh) scale(0.6);
+        opacity:0;
+    }
+}
+
+/* TEXTO */
+.titulo{
+    position:absolute;
+    font-size:60px;
+    font-weight:600;
+    letter-spacing:4px;
+    opacity:0;
+    animation: entradaTexto 1.5s ease forwards;
+    z-index:3;
+}
+
+@keyframes entradaTexto{
+    from{ opacity:0; transform:translateY(40px); }
+    to{ opacity:1; transform:translateY(0); }
+}
+
+/* LINHA NASCE JUNTO */
+.linha{
+    position:absolute;
+    height:3px;
+    width:0;
+    top:58%;
+    background:white;
+    box-shadow:0 0 15px white;
+    animation: linhaEntrada 1.5s ease forwards;
+}
+
+@keyframes linhaEntrada{
+    from{ width:0; }
+    to{ width:420px; }
+}
+
+/* SAÍDA SUAVE ELEGANTE */
+@keyframes saidaSuave{
+    0%{ opacity:1; transform:translateY(0) scale(1); }
+    100%{ opacity:0; transform:translateY(-50px) scale(0.96); }
+}
+
+/* LINHA CORRENDO */
+.linha-run{
+    position:absolute;
+    height:3px;
+    width:0;
+    background:white;
+    box-shadow:0 0 15px white;
+    top:50%;
+}
+
+/* BOLA */
+.bola{
+    position:absolute;
+    width:0;
+    height:0;
+    background:white;
+    border-radius:50%;
+    transform:translate(-50%, -50%);
+    top:50%;
+    left:50%;
+    z-index:2;
+    box-shadow:0 0 50px rgba(255,255,255,0.6);
+}
+
+/* LOGO */
+.logo{
+    position:absolute;
+    width:180px;
+    opacity:0;
+    transform:translate(-50%, -50%) scale(0);
+    top:50%;
+    left:50%;
+    z-index:3;
+}
+
+/* BRASA INTENSA */
+.brasa{
+    position:absolute;
+    width:22px;
+    height:22px;
+    background: radial-gradient(circle, #fff176, #ff5722, #b71c1c);
+    border-radius:50% 50% 60% 40%;
+    box-shadow:
+        0 0 20px #ff5722,
+        0 0 40px #ff9800,
+        0 0 60px rgba(255,87,34,0.6);
+    opacity:0;
+    pointer-events:none;
+    transition: all 1.5s ease-in-out;
+    animation: pulsarBrasa 1.2s infinite ease-in-out;
+}
+
+/* ANIMAÇÕES */
+@keyframes crescerBola{
+    to{
+        width:240px;
+        height:240px;
+    }
+}
+
+@keyframes pularLogo{
+    0%{ opacity:0; transform:translate(-50%, -50%) scale(0); }
+    60%{ opacity:1; transform:translate(-50%, -50%) scale(1.2); }
+    100%{ opacity:1; transform:translate(-50%, -50%) scale(1); }
+}
+
+@keyframes voarBrasa{
+    0%   { top:70%; left:-5%; transform:rotate(0deg) scale(1); }
+    15%  { top:40%; left:20%; transform:rotate(20deg) scale(1.2); }
+    30%  { top:65%; left:35%; transform:rotate(-15deg) scale(0.9); }
+    45%  { top:30%; left:50%; transform:rotate(25deg) scale(1.1); }
+    60%  { top:60%; left:65%; transform:rotate(-20deg) scale(1); }
+    75%  { top:35%; left:80%; transform:rotate(15deg) scale(1.2); }
+    100% { top:55%; left:105%; transform:rotate(0deg) scale(1); }
+}
+
+@keyframes pulsarBrasa{
+    0%,100%{
+        box-shadow:
+        0 0 20px #ff5722,
+        0 0 40px #ff9800,
+        0 0 60px rgba(255,87,34,0.6);
+    }
+    50%{
+        box-shadow:
+        0 0 30px #ff5722,
+        0 0 60px #ff9800,
+        0 0 90px rgba(255,87,34,0.8);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="brasasFundo"></canvas>
+
+<div class="titulo" id="titulo">Geração Paz&Vida</div>
+<div class="linha" id="linha"></div>
+
+<div class="linha-run" id="linhaRun"></div>
+<div class="bola" id="bola"></div>
+<img src="sua-logo.png" class="logo" id="logo">
+
+<div class="brasa" id="brasa"></div>
+
+<script>
+
+/* 🔥 GERAR CHAMAS */
+for(let i=0;i<25;i++){
+    let f=document.createElement("div");
+    f.classList.add("chama");
+    f.style.left=Math.random()*100+"vw";
+    f.style.animationDuration=(5+Math.random()*3)+"s";
+    document.body.appendChild(f);
+}
+
+/* TEXTO + LINHA FICAM 1 SEGUNDO APÓS ENTRADA */
+setTimeout(()=>{
+    document.getElementById("titulo").style.animation="saidaSuave 1.5s ease forwards";
+    document.getElementById("linha").style.animation="saidaSuave 1.5s ease forwards";
+},2500); // 1s após terminar entrada
+
+/* LINHA CORRER */
+setTimeout(()=>{
+    let linhaRun=document.getElementById("linhaRun");
+    linhaRun.style.animation="correr 2s linear forwards";
+},4000);
+
+let style=document.createElement('style');
+style.innerHTML=`
+@keyframes correr{
+    from{ width:0; left:0; }
+    to{ width:100%; left:0; }
+}`;
+document.head.appendChild(style);
+
+/* BOLA SURGE */
+setTimeout(()=>{
+    document.getElementById("bola").style.animation="crescerBola 0.8s forwards";
+},5000);
+
+/* LOGO SALTA */
+setTimeout(()=>{
+    document.getElementById("logo").style.animation="pularLogo 1s ease forwards";
+},5800);
+
+/* BRASA SURGE 2 SEGUNDOS DEPOIS DA LOGO */
+/* BRASA ALEATÓRIA */
+setTimeout(()=>{
+    let brasa = document.getElementById("brasa");
+    brasa.style.opacity = "1";
+
+    function moverBrasa(){
+        let x = Math.random() * window.innerWidth;
+        let y = Math.random() * window.innerHeight;
+        let escala = 0.8 + Math.random() * 0.6;
+        let rotacao = Math.random() * 360;
+        let duracao = 1000 + Math.random() * 2000;
+
+        brasa.style.transition = `all ${duracao}ms ease-in-out`;
+        brasa.style.left = x + "px";
+        brasa.style.top = y + "px";
+        brasa.style.transform = `translate(-50%, -50%) scale(${escala}) rotate(${rotacao}deg)`;
+    }
+
+    moverBrasa();
+    setInterval(moverBrasa, 1500);
+
+},8000);
+
+const canvas = document.getElementById("brasasFundo");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particulas = [];
+
+class Particula{
+    constructor(){
+        this.reset();
+    }
+
+    reset(){
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height + Math.random() * 200;
+        this.size = Math.random() * 4 + 1;
+
+        // algumas alongadas tipo a imagem
+        this.stretch = Math.random() > 0.7 ? Math.random() * 8 + 5 : 0;
+
+        this.speedY = Math.random() * 1.5 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.5;
+
+        this.opacity = Math.random() * 0.5 + 0.2;
+    }
+
+    update(){
+        this.y -= this.speedY;
+        this.x += this.speedX;
+
+        if(this.y < -50){
+            this.reset();
+        }
+    }
+
+    draw(){
+        ctx.save();
+        ctx.globalAlpha = this.opacity;
+
+        let gradient = ctx.createRadialGradient(
+            this.x, this.y, 0,
+            this.x, this.y, this.size
+        );
+
+        // CINZA BRILHANTE
+        gradient.addColorStop(0, "#eeeeee");
+        gradient.addColorStop(1, "rgba(150,150,150,0)");
+
+        ctx.fillStyle = gradient;
+
+        if(this.stretch > 0){
+            ctx.fillRect(this.x, this.y, this.size/2, this.stretch);
+        }else{
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+            ctx.fill();
+        }
+
+        ctx.restore();
+    }
+}
+
+for(let i=0;i<120;i++){
+    particulas.push(new Particula());
+}
+
+function animar(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    particulas.forEach(p=>{
+        p.update();
+        p.draw();
+    });
+
+    requestAnimationFrame(animar);
+}
+
+animar();
+
+window.addEventListener("resize",()=>{
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+</script>
+
+</body>
+</html>
